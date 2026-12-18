@@ -1,0 +1,28 @@
+{
+  "name": "pr-reader",
+  "title": "PR Reader",
+  "icon": "📥",
+  "rancherIcon": "github",
+  "description": "Reads the pull request – description, diff, linked issue and its thread, existing review comments – into the run's review folder, checks out its head, decides how much review it needs, and writes the acceptance criteria it is judged against.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "gh",
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "pr",
+      "scope",
+      "issue",
+      "files",
+      "criteria",
+      "openQuestions"
+    ]
+  }
+}

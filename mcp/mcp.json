@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--ignore-https-errors",
+        "--headless",
+        "--isolated"
+      ],
+      "env": {
+        "PLAYWRIGHT_MCP_CDP_ENDPOINT": "${BROWSER_CDP_URL:-}"
+      },
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

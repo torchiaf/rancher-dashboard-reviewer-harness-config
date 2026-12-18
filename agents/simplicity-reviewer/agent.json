@@ -1,0 +1,22 @@
+{
+  "name": "simplicity-reviewer",
+  "title": "Simplicity",
+  "icon": "✂️",
+  "rancherIcon": "minus",
+  "description": "Looks for a meaningfully simpler way to write what the pull request adds, and files it only when it removes a real concept and behaves the same.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

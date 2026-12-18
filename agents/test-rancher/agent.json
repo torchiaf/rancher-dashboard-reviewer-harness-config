@@ -1,0 +1,36 @@
+{
+  "name": "test-rancher",
+  "title": "Test Rancher",
+  "icon": "🐮",
+  "rancherIcon": "cluster",
+  "description": "Provides the Rancher the pull request's dashboard is run against: creates it, or reuses it when it is up, and reports its URL.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "TEST_USERNAME",
+      "label": "Test Rancher user",
+      "help": "Admin username of the test Rancher, e.g. admin.",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Test Rancher password",
+      "secret": true,
+      "help": "Admin password of the test Rancher.",
+      "required": true
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "deploy-rancher.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "api"
+    ]
+  }
+}

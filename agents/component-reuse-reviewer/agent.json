@@ -1,0 +1,22 @@
+{
+  "name": "component-reuse-reviewer",
+  "title": "Component Reuse",
+  "icon": "🧩",
+  "rancherIcon": "copy",
+  "description": "For every component the pull request introduces, looks for an existing one that already does the job, or would with a small, general change.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

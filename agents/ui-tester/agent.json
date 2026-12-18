@@ -1,0 +1,40 @@
+{
+  "name": "ui-tester",
+  "title": "UI Tester",
+  "icon": "🎬",
+  "rancherIcon": "play",
+  "description": "Tests the pull request's dashboard in a browser, against the test Rancher, the way a reviewer would: every page and flow the change touches, and what it could regress. Files each bug it finds with a GIF and a video of it, keeps no recording of what works, and reproduces the review's user-visible claims, holding back those it cannot.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "TEST_USERNAME",
+      "label": "Test Rancher user",
+      "help": "User to log in to the test Rancher with, e.g. admin."
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Test Rancher password",
+      "secret": true,
+      "help": "Its password."
+    }
+  ],
+  "mcp": [
+    "playwright"
+  ],
+  "tools": [
+    "yarn",
+    "git",
+    "screen-record.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "tested",
+      "comments",
+      "notReproduced"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "review-editor",
+  "title": "Review Editor",
+  "icon": "📝",
+  "rancherIcon": "edit",
+  "description": "Merges the findings of every review pass into one review: drops duplicates and what master already had, strips suggested fixes, and cuts each comment to one or two lines.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "comments",
+      "prComment",
+      "removed"
+    ]
+  }
+}

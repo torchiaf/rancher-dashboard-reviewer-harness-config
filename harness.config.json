@@ -1,0 +1,196 @@
+{
+  "$comment": "Pipeline that reviews a pull request of rancher/dashboard, run by Rancher Harness: it reads the PR, writes the acceptance criteria from its issue, runs one review pass per question in parallel (bugs, acceptance, simplicity, side effects, component reuse, test coverage), merges and trims the findings, and can file them as a pending GitHub review. It never submits a review.",
+  "name": "rancher-dashboard-reviewer",
+  "target": {
+    "repo": "rancher/dashboard",
+    "path": "../dashboard",
+    "setup": [
+      "yarn",
+      "install",
+      "--frozen-lockfile"
+    ]
+  },
+  "runner": "simulate",
+  "runners": {
+    "copilot": {
+      "command": [
+        "copilot",
+        "-p",
+        "{prompt}",
+        "--allow-all-tools",
+        "--allow-all-paths",
+        "--add-dir",
+        "{runDir}",
+        "--add-dir",
+        "{toolsDir}",
+        "--additional-mcp-config",
+        "@{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "GitHub Copilot CLI",
+      "icon": "icon-github",
+      "login": "npm i -g @github/copilot, then run `copilot` and /login – or set GH_TOKEN.",
+      "settings": [
+        {
+          "key": "GH_TOKEN",
+          "label": "GitHub token (Copilot)",
+          "secret": true,
+          "help": "Fine-grained PAT with the \"Copilot Requests\" permission. Not needed if you logged in with `copilot` → /login."
+        }
+      ]
+    },
+    "claude": {
+      "command": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--permission-mode",
+        "acceptEdits",
+        "--mcp-config",
+        "{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "Claude Code",
+      "icon": "icon-ai",
+      "login": "npm i -g @anthropic-ai/claude-code, then run `claude` to log in – or set ANTHROPIC_API_KEY.",
+      "settings": [
+        {
+          "key": "ANTHROPIC_API_KEY",
+          "label": "Anthropic API key",
+          "secret": true,
+          "help": "Not needed if you logged in with `claude`."
+        },
+        {
+          "key": "ANTHROPIC_BASE_URL",
+          "label": "Anthropic-compatible endpoint",
+          "secret": false,
+          "help": "Optional gateway or proxy URL. Leave empty to use the Anthropic API."
+        }
+      ]
+    },
+    "simulate": {
+      "speed": 1,
+      "failFirst": 1
+    }
+  },
+  "mcpConfig": "mcp/mcp.json",
+  "limits": {
+    "maxIterations": 1,
+    "stepTimeoutSec": 1800,
+    "runTimeoutSec": 5400,
+    "retries": 1
+  },
+  "steps": [
+    {
+      "id": "context",
+      "agent": "pr-reader"
+    },
+    {
+      "id": "acceptance",
+      "agent": "acceptance-checker",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "bugs",
+      "agent": "bug-reviewer",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "simplify",
+      "agent": "simplicity-reviewer",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "side-effects",
+      "agent": "side-effects-reviewer",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "component-reuse",
+      "agent": "component-reuse-reviewer",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "tests",
+      "agent": "test-coverage-reviewer",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "rancher",
+      "agent": "test-rancher",
+      "dependsOn": [
+        "context"
+      ]
+    },
+    {
+      "id": "edit",
+      "agent": "review-editor",
+      "dependsOn": [
+        "context",
+        "acceptance",
+        "bugs",
+        "simplify",
+        "side-effects",
+        "component-reuse",
+        "tests"
+      ]
+    },
+    {
+      "id": "ui",
+      "agent": "ui-tester",
+      "dependsOn": [
+        "context",
+        "edit",
+        "rancher"
+      ],
+      "requires": [
+        "rancher"
+      ]
+    },
+    {
+      "id": "publish",
+      "agent": "review-publisher",
+      "dependsOn": [
+        "context",
+        "edit",
+        "ui"
+      ],
+      "requires": [
+        "edit"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "issue",
+      "label": "Pull request",
+      "type": "url",
+      "required": true,
+      "placeholder": "https://github.com/rancher/dashboard/pull/16383",
+      "help": "The rancher/dashboard pull request to review."
+    }
+  ],
+  "demo": {
+    "inputs": {
+      "issue": "https://github.com/rancher/dashboard/pull/16383"
+    }
+  }
+}

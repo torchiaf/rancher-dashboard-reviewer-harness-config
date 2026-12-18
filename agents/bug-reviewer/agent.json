@@ -1,0 +1,22 @@
+{
+  "name": "bug-reviewer",
+  "title": "Bugs",
+  "icon": "🐞",
+  "rancherIcon": "error",
+  "description": "The base review: reads the whole diff for bugs, missed edge cases, security and performance problems – real problems only, never style.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "test-coverage-reviewer",
+  "title": "Test Coverage",
+  "icon": "🧪",
+  "rancherIcon": "flask",
+  "description": "For every behaviour the pull request adds or changes, finds the test that covers it and proves it fails without the change; files each behaviour with no such test.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "yarn"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}
