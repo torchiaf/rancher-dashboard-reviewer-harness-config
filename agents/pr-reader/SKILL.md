@@ -8,6 +8,13 @@ description: Reads a rancher/dashboard pull request – description, diff, linke
 Everything a review of the pull request needs, fetched once so the review passes read files instead of calling GitHub.
 The pull request is the `issue` run input (a `https://github.com/rancher/dashboard/pull/<N>` URL).
 
+**A pinned commit.** The input can be one of the pull request's commits,
+`https://github.com/rancher/dashboard/pull/<N>/commits/<sha>` – a review of the pull request **as it was** at that
+commit, e.g. to replay an earlier version. Then everything below is read at that commit, never at the current head:
+`<sha>` is the head, the diff and files are those of that commit, and the discussion is cut at that moment, so the
+review knows only what a reviewer knew then. The SHA is not one of the pull request's commits
+(`gh api repos/rancher/dashboard/pulls/$N/commits --paginate --jq '.[].sha'`): `blocked`.
+
 ## 1. Fetch it
 
 Write to `<run directory>/review/` (create it):
@@ -20,6 +27,18 @@ gh api repos/rancher/dashboard/pulls/$N/comments --paginate > $R/review-comments
 gh pr view $N -R rancher/dashboard --json reviews,comments > $R/discussion.json
 ```
 
+Pinned to `<sha>`, also:
+
+```bash
+T=$(gh api repos/rancher/dashboard/commits/<sha> --jq .commit.committer.date)   # the cut-off
+git fetch origin pull/$N/head "$(jq -r .baseRefName $R/pr.json)"
+git diff "$(git merge-base FETCH_HEAD <sha>)" <sha> > $R/pr.diff                # replaces the current diff
+```
+
+Replace `files` with `git diff --name-status` of the same range, and drop every review, review comment, conversation
+comment and issue comment created after `T` from `review-comments.json`, `discussion.json` and `issue.json` – later
+ones may already discuss the bugs the review has to find.
+
 **The issue.** `closingIssuesReferences`, else `Fixes #N`, `Closes #N` or `Part of #N` in the body, else an issue link in
 the body. Fetch its whole thread – every comment, not only the opening post – with
 `gh issue view <I> -R <owner/repo> --json number,url,title,body,labels,milestone,comments > $R/issue.json`. Note whether
@@ -29,7 +48,7 @@ the pull request is only **part of** the issue. No issue: say so, and leave `iss
 
 In your working directory (the rancher/dashboard checkout): `gh pr checkout $N --detach` (or
 `git fetch origin pull/$N/head && git checkout --detach FETCH_HEAD`), then confirm `git rev-parse HEAD` is the
-`headRefOid`. When `package.json` or `yarn.lock` changed, run `yarn install --frozen-lockfile`. Change nothing else.
+`headRefOid`. Pinned: `git checkout --detach <sha>` and confirm `git rev-parse HEAD` is `<sha>`. When `package.json` or `yarn.lock` changed, run `yarn install --frozen-lockfile`. Change nothing else.
 
 ## 3. Decide the scope
 
@@ -70,7 +89,8 @@ Also write them as `<run directory>/review/acceptance-criteria.md`, for people.
 
 ## Output
 
-- `pr`: `{ number, url, title, author, base, headSha, isDraft }`.
+- `pr`: `{ number, url, title, author, base, headSha, isDraft }` – `headSha` the commit reviewed. Pinned, also
+  `pinned: true` and `latestHeadSha` (the pull request's current head, `headRefOid`).
 - `scope`: one of the four above, and in `summary` the reason in one line.
 - `issue`: `{ url, title, partOf }` (`partOf: true` when the pull request is only part of it), or null.
 - `files`: the changed paths, each with `status` (added, modified, removed, renamed) and whether it is a test.

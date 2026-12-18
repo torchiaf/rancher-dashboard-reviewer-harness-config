@@ -8,6 +8,9 @@ description: Files a review's comments on a rancher/dashboard pull request as a 
 A pending review is private to the person whose token files it; submitting it is their decision, made on GitHub. File
 it, and **never submit it**: the request has no `event` field (`"event": "COMMENT"` would publish it at once).
 
+A review of a pinned, earlier commit (`pr.pinned` true) is never filed: the pull request has moved on, so its lines
+and claims may no longer hold. Report `skipped` ("review of an earlier commit – see review/REVIEW.md").
+
 Use `$REVIEW_TOKEN` for every GitHub call when it is set (`[ -n "$REVIEW_TOKEN" ] && export GH_TOKEN="$REVIEW_TOKEN"`), else the `GH_TOKEN` you
 already have. Neither, or a token that cannot write to the pull request: `blocked`, with GitHub's message.
 

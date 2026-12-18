@@ -29,7 +29,9 @@ judges the code, so `acceptance` does not wait for a step of its own (and the re
 pull request whose scope is not `code` gets the base review only (plus side effects for a CI change). `rancher` starts
 with them, so the test Rancher boots while the code is reviewed.
 
-The run input is the pull request's URL (`issue`, e.g. `https://github.com/rancher/dashboard/pull/16383`).
+The run input is the pull request's URL (`issue`, e.g. `https://github.com/rancher/dashboard/pull/16383`). One of its
+commit URLs (`…/pull/<N>/commits/<sha>`) reviews the pull request as it was at that commit, with its discussion cut
+there: a way to check the review finds the bugs a person found and the author fixed later. Such a review is never filed.
 
 ```text
 harness.config.json         steps, limits, runners, run input, target repo

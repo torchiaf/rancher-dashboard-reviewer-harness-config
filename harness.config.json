@@ -185,7 +185,7 @@
       "type": "url",
       "required": true,
       "placeholder": "https://github.com/rancher/dashboard/pull/16383",
-      "help": "The rancher/dashboard pull request to review."
+      "help": "The rancher/dashboard pull request to review. A commit URL of it (…/pull/<N>/commits/<sha>) reviews the pull request as it was at that commit, with the discussion cut there – e.g. to check the review finds bugs fixed later. Such a review is never filed on GitHub."
     }
   ],
   "demo": {
